@@ -40,6 +40,31 @@ class STT:
                                   compute_type=os.environ.get("WHISPER_COMPUTE", "int8"))
         self.hotwords = " ".join(GLOSSARY)
         self.lock = asyncio.Lock()
+        self._checked = None
+
+    async def check(self) -> str:
+        """Run one second of noise through ffmpeg and Whisper, once per process; "" or what broke.
+
+        Loading the model at startup does not prove it can transcribe, and /healthz does not try.
+        fleet probes this after a deploy and rolls the image back if it fails."""
+        if self._checked is None:
+            self._checked = asyncio.ensure_future(self._check())
+        return await asyncio.shield(self._checked)
+
+    async def _check(self) -> str:
+        noise = (np.random.default_rng(0).normal(0, 3000, 16000)).astype(np.int16)
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes(noise.tobytes())
+        try:
+            await self.transcribe(buf.getvalue())
+        except Exception as e:
+            print(f"stt check failed: {e!r}", flush=True)
+            return e.__class__.__name__
+        return ""
 
     @staticmethod
     def decode(data: bytes) -> np.ndarray:

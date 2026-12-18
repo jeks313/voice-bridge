@@ -422,11 +422,17 @@ async def healthz(request):
     return web.Response(text="ok")
 
 
+async def healthz_stt(request):
+    err = await stt.check()
+    return web.Response(text=err or "ok", status=503 if err else 200)
+
+
 def main():
     LOG.parent.mkdir(parents=True, exist_ok=True)
     app = web.Application(client_max_size=32 * 1024 * 1024)
     app.add_routes([web.get("/", index), web.get("/ws", ws_handler), web.get("/api/file", file_handler),
-                    web.get("/healthz", healthz), web.static("/static", APP / "static")])
+                    web.get("/healthz", healthz), web.get("/healthz/stt", healthz_stt),
+                    web.static("/static", APP / "static")])
     web.run_app(app, port=int(os.environ.get("PORT", "8080")), access_log=None)
 
 
