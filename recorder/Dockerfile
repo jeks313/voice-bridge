@@ -1,5 +1,5 @@
 # M0 utterance recorder for the voice bench. Stdlib Python, no dependencies.
-FROM docker.io/library/python:3.12-slim-bookworm@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+FROM docker.io/library/python:3.12-slim-bookworm@sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7
 
 # Debian security fixes land in the archive days or weeks before the upstream
 # python image is rebuilt, so the pinned digest alone leaves fixable CVEs
