@@ -1,0 +1,4 @@
+# Read by uv pip compile. Here and not on the command line, because Renovate
+# refuses --python-platform in the header of requirements.txt and then skips the file.
+[pip]
+python-platform = "x86_64-manylinux_2_28"

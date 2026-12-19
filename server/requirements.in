@@ -1,3 +1,5 @@
+# Top-level deps. Pinned with hashes into requirements.txt by:
+#   uv pip compile requirements.in --generate-hashes --python-version=3.12 --output-file=requirements.txt
 aiohttp>=3.10
 numpy>=2
 faster-whisper>=1.1
