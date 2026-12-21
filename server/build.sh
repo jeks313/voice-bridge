@@ -35,4 +35,8 @@ $NERDCTL build ${NO_CACHE:+--no-cache} \
 
 sudo -n k3s ctr --namespace k8s.io images ls -q | grep -Fx "docker.io/library/${IMAGE}:${TAG}" \
   || { echo "build reported success but ${IMAGE}:${TAG} is not in k3s containerd" >&2; exit 1; }
+# Pinned, or kubelet's image GC can delete it while nothing runs it, and
+# nothing can pull it back: it exists only on this node. book-recs lost its
+# image that way on 2026-12-20. Every import drops the label, so set it each build.
+sudo -n k3s ctr --namespace k8s.io images label "docker.io/library/${IMAGE}:${TAG}" io.cri-containerd.pinned=pinned >/dev/null
 echo "Built ${IMAGE}:${TAG} (revision ${REV:0:12}${DIRTY})"
